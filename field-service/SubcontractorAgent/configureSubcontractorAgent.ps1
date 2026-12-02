@@ -183,7 +183,7 @@ Write-Host
 Write-Host 'Setting up connection references...'
 Write-Host
 
-# Updated connection reference logical names for FS Field Service Email Agent
+# Connection reference logical names retain the installed Field Service Email Agent names.
 Set-ConnectionReferenceConnection -userProvidedConnectionName $DVConnectionName -providerName "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps" -connectionReferenceLogicalName "msdyn_FieldServiceEmailAgent.shared_commondataserviceforapps.shared-commondataser-7aa8cd39-8fb8-4011-baff-f48550f37a04" -accessToken $accessToken
 
 Set-ConnectionReferenceConnection -userProvidedConnectionName $MCSConnectionName -providerName "/providers/Microsoft.PowerApps/apis/shared_microsoftcopilotstudio" -connectionReferenceLogicalName "msdyn_FieldServiceEmailAgent.shared_microsoftcopilotstudio.0b7756f761ce46f1a76751aa0d457d7f" -accessToken $accessToken
@@ -192,10 +192,13 @@ Write-Host
 Write-Host 'Activating flows...'
 Write-Host
 
-# Updated Flow IDs for FS Field Service Email Agent workflows
-Enable-TriggerFlow -flowId '8fa8d877-0928-4e0a-b462-9ebf46915ff3' -accessToken $accessToken # Microsoft Dataverse (FS Email Agent)
+Enable-TriggerFlow -flowId 'e6c9d4cb-d867-4d25-a886-6eda9db7d4eb' -accessToken $accessToken # Attachment pre-process
 
-Enable-TriggerFlow -flowId '77a708ea-a1b2-4042-951b-93011306f83b' -accessToken $accessToken # Microsoft Copilot Studio (FS Email Agent)
+Enable-TriggerFlow -flowId 'da3cc168-a079-f111-ab0f-000d3a59de25' -accessToken $accessToken # On new data task
+
+Enable-TriggerFlow -flowId 'ecc5c741-3532-44d7-a206-d520080160de' -accessToken $accessToken # Reconcile
+
+Enable-TriggerFlow -flowId '2cdfa7df-f389-f111-ab10-000d3a5b62f2' -accessToken $accessToken # Send confirmation
 
 Write-Host
-Write-Host 'FS Field Service Email Agent is ready for use' -ForegroundColor Green
+Write-Host 'Field Service Subcontractor Agent is ready for use' -ForegroundColor Green
