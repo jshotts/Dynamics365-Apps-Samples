@@ -1,6 +1,6 @@
-# Sample: Configure the Field Service Work Ingestion Agent
+# Sample: Configure the Field Service Subcontractor Agent
 
-This sample finishes the connection and trigger-flow setup for the Field Service Email Agent (Work Ingestion Agent). It is adapted from the agent setup PowerShell sample and is intended for a non-production preview environment with the agent components already installed. It is not a complete onboarding script.
+This sample finishes the connection and flow setup for the Field Service Subcontractor Agent. It is adapted from the agent setup PowerShell sample and is intended for a non-production preview environment with the agent components already installed. It is not a complete onboarding script.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ The script uses the `Microsoft.PowerApps.PowerShell` and `Az.Accounts` modules (
 4. Replace the placeholders below and run the script. When prompted for device authentication, sign in as the environment administrator.
 
 ```powershell
-.\configureWorkIngestionAgent.ps1 `
+.\configureSubcontractorAgent.ps1 `
     -environmentId '<environment-id>' `
     -dataverseUrl 'https://<organization>.crm.dynamics.com' `
     -DVConnectionName '<dataverse-connection-name-or-id>' `
@@ -41,15 +41,21 @@ Only these four inputs are required. No HTTP connector is used.
 
 ## What this sample does
 
-The script authenticates interactively, retrieves a secure Dataverse access token, and checks that the environment is accessible. It then updates the two product connection references to use the supplied connections and activates these two product workflows:
+The script authenticates interactively, retrieves a secure Dataverse access token, and checks that the environment is accessible. It then updates the two product connection references to use the supplied connections and activates these four product workflows:
 
-| Connector | Workflow ID |
+| Workflow | Workflow ID |
 | --- | --- |
-| Microsoft Dataverse | `8fa8d877-0928-4e0a-b462-9ebf46915ff3` |
-| Microsoft Copilot Studio | `77a708ea-a1b2-4042-951b-93011306f83b` |
+| Attachment pre-process | `e6c9d4cb-d867-4d25-a886-6eda9db7d4eb` |
+| On new data task | `da3cc168-a079-f111-ab0f-000d3a59de25` |
+| Reconcile | `ecc5c741-3532-44d7-a206-d520080160de` |
+| Send confirmation | `2cdfa7df-f389-f111-ab10-000d3a5b62f2` |
 
-The connection-reference logical names and workflow IDs in the script identify agent solution components; they are not example tenant or environment values. Confirm that the target environment contains those components before running this sample.
+The connection-reference logical names and workflow IDs in the script identify agent solution components; they are not example tenant or environment values. The installed components, security role, and shared-mailbox environment variable retain their Field Service Email Agent / Work Ingestion Agent names. Confirm that the target environment contains those components before running this sample.
 
-**Running this script changes the environment.** It overwrites the two connection-reference assignments and enables the two trigger flows, which can start processing agent emails. Record the existing assignments and flow states before running it. Changes are sequential, not transactional: an error stops execution but does not roll back earlier updates. Restore previous assignments and flow states manually if needed.
+**Running this script changes the environment.** It overwrites the two connection-reference assignments and enables all four flows, which can start processing agent emails. Record the existing assignments and flow states before running it. Changes are sequential, not transactional: an error stops execution but does not roll back earlier updates. Restore previous assignments and flow states manually if needed.
 
 The script does not create users, assign licenses or roles, create connections, synchronize mailboxes, or configure forms and Field Service settings. Complete those onboarding steps separately. After a successful run, inspect the connection references and flow states in the Field Service Copilot solution, complete the remaining product configuration, and validate the agent with a test email in the non-production environment.
+
+## Test without an environment
+
+Run `.\tests\configureSubcontractorAgent.Tests.ps1` in PowerShell 7. The tests mock authentication, modules, connections, and REST requests; they do not install modules or change an environment. They verify the two connection updates followed by all four flow activations, and that a failure reading or activating any flow stops execution without reporting readiness.
